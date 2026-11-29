@@ -11,22 +11,10 @@ import dagger.hilt.android.qualifiers.ApplicationContext
 import dagger.hilt.components.SingletonComponent
 import javax.inject.Singleton
 
-/**
- * Делегат создаёт DataStore один раз на весь процесс. Файл настроек называется
- * "fastik_settings". Обязательно объявляется на верхнем уровне файла (не в классе),
- * иначе получится несколько экземпляров, и приложение упадёт.
- */
 private val Context.settingsDataStore: DataStore<Preferences> by preferencesDataStore(
     name = "fastik_settings"
 )
 
-/**
- * Hilt-модуль: «инструкция» для объектов, которые нельзя создать через @Inject.
- * DataStore создаётся не конструктором, а делегатом, поэтому описываем его вручную.
- *
- * @InstallIn(SingletonComponent) - живёт на уровне всего приложения.
- * @Singleton - экземпляр один на всё приложение.
- */
 @Module
 @InstallIn(SingletonComponent::class)
 object DataStoreModule {

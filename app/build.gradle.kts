@@ -1,5 +1,6 @@
 import com.android.build.api.dsl.ApplicationExtension
 import org.jetbrains.kotlin.gradle.dsl.JvmTarget
+import java.util.Properties
 
 plugins {
     alias(libs.plugins.android.application)
@@ -9,6 +10,13 @@ plugins {
     alias(libs.plugins.hilt)
 }
 
+val localProperties = Properties().apply {
+    val file = rootProject.file("local.properties")
+    if (file.exists()) file.inputStream().use { load(it) }
+}
+
+val xrayAar = file("libs/libv2ray.aar")
+
 android {
     namespace = "com.khti.fastikvpn"
     compileSdk = 36
@@ -17,9 +25,14 @@ android {
         applicationId = "com.khti.fastikvpn"
         minSdk = 26
         targetSdk = 36
-        versionCode = 1
-        versionName = "1.0"
+        versionCode = 10002
+        versionName = "1.0.2"
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
+
+        val testLink = localProperties.getProperty("VLESS_TEST_LINK", "")
+            .replace("\\", "\\\\")
+            .replace("\"", "\\\"")
+        buildConfigField("String", "VLESS_TEST_LINK", "\"$testLink\"")
     }
 
     buildTypes {
@@ -37,9 +50,9 @@ android {
         targetCompatibility = JavaVersion.VERSION_11
     }
 
-    // Включаем Jetpack Compose в проекте
     buildFeatures {
         compose = true
+        buildConfig = true
     }
 }
 
@@ -60,7 +73,7 @@ dependencies {
     implementation(libs.androidx.datastore.preferences)
     tasks.register("prepareKotlinBuildScriptModel") {}
 
-    // Compose: BOM задаёт согласованные версии всех библиотек Compose
+    // Compose
     implementation(platform(libs.androidx.compose.bom))
     implementation(libs.androidx.compose.ui)
     implementation(libs.androidx.compose.ui.graphics)
@@ -69,12 +82,12 @@ dependencies {
     implementation(libs.androidx.compose.material.icons.extended)
     debugImplementation(libs.androidx.compose.ui.tooling)
 
-    // Hilt: библиотека + обработчик аннотаций (ksp) + интеграция с Compose
+    // Hilt
     implementation(libs.hilt.android)
     ksp(libs.hilt.compiler)
     implementation(libs.androidx.hilt.navigation.compose)
 
-    // !!! ДОБАВЛЕНА НАВИГАЦИЯ ДЛЯ COMPOSE !!!
+    // Навигация
     implementation("androidx.navigation:navigation-compose:2.7.7")
 
     // Тесты
@@ -82,6 +95,12 @@ dependencies {
     androidTestImplementation(libs.androidx.junit)
     androidTestImplementation(libs.androidx.espresso.core)
 
-    // Системная заставка: держит экран, пока не загрузится тема (убирает мигание)
+    // Заставка
     implementation(libs.androidx.core.splashscreen)
+
+    if (xrayAar.exists()) {
+        implementation(files(xrayAar))
+    }
+
+    testImplementation("org.json:json:20240303")
 }

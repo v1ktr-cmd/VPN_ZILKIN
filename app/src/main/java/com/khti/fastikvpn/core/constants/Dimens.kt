@@ -2,24 +2,12 @@ package com.khti.fastikvpn.core.constants
 
 import androidx.compose.ui.unit.dp
 
-/**
- * Все размеры приложения в одном месте.
- *
- * Дашборд нарисован в больших числах (круг 742, меню 1240 и т.д.). Это пиксели
- * макета, их нельзя ставить в dp напрямую, иначе всё будет огромным.
- * Мы пересчитываем их через ОДИН коэффициент FIGMA_SCALE.
- *
- * ПРЕДПОЛОЖЕНИЕ: макет шириной 1440 px, целевой экран 390 dp.
- * Если на телефоне всё окажется крупнее или мельче, меняем только число 1440
- * (общий масштаб поменяется сразу везде).
- */
 object Dimens {
 
     private const val DESIGN_WIDTH_PX = 1440f
     private const val TARGET_WIDTH_DP = 390f
     private const val FIGMA_SCALE = TARGET_WIDTH_DP / DESIGN_WIDTH_PX
 
-    /** Переводит размер из макета в dp. */
     private fun fromDesign(px: Int) = (px * FIGMA_SCALE).dp
 
     // --- Круги кнопки подключения ---
@@ -57,7 +45,6 @@ object Dimens {
     val SpacingXl = 32.dp
     val ScreenPadding = 20.dp
 
-    // Порядок важен: размеры считаются от верхних значений
     val IpPingGap = SpacingS
     val PingBadgeWidth = BottomBarWidth - IpPingGap - IpCardWidth
     val ActionIconSize = 20.dp

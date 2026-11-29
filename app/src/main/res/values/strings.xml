@@ -1,6 +1,11 @@
 <resources>
     <string name="app_name">FastikVPN</string>
 
+    <!-- Навигация -->
+    <string name="tab_home">Главная</string>
+    <string name="tab_settings">Настройки</string>
+    <string name="tab_profile">Профиль</string>
+
     <!-- Тема -->
     <string name="theme_title">Тема</string>
     <string name="theme_dark">Тёмная</string>

@@ -13,27 +13,17 @@ import kotlinx.coroutines.flow.map
 import java.io.IOException
 import javax.inject.Inject
 
-/**
- * Реализация настроек поверх DataStore (маленькое хранилище «ключ - значение»
- * внутри телефона, замена SharedPreferences).
- *
- * @Inject constructor говорит Hilt: «создавай этот класс сам и подставляй
- * DataStore в конструктор». DataStore предоставляет DataStoreModule.
- */
 class SettingsRepositoryImpl @Inject constructor(
     private val dataStore: DataStore<Preferences>
 ) : SettingsRepository {
 
-    // Ключ, под которым тема лежит в хранилище. Храним имя enum как строку.
     private val themeKey = stringPreferencesKey("theme_mode")
 
     override val themeMode: Flow<ThemeMode> = dataStore.data
-        // Если файл повреждён или не читается, считаем настройки пустыми, а не падаем.
         .catch { e ->
             if (e is IOException) emit(emptyPreferences()) else throw e
         }
         .map { prefs ->
-            // Пусто или неизвестное значение -> SYSTEM.
             val saved = prefs[themeKey]
             ThemeMode.entries.firstOrNull { it.name == saved } ?: ThemeMode.SYSTEM
         }
