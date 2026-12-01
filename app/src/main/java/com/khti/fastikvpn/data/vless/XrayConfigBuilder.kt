@@ -14,7 +14,7 @@ class XrayConfigBuilder @Inject constructor() {
         }
 
         val root = JSONObject()
-        root.put("log", JSONObject().put("loglevel", "warning"))
+        root.put("log", JSONObject().put("access", "none").put("loglevel", "warning"))
         root.put("stats", JSONObject())
         root.put(
             "policy",

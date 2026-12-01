@@ -25,6 +25,8 @@ fun HomeScreen(
     onPingRefreshClick: () -> Unit,
     modifier: Modifier = Modifier
 ) {
+    val requestConnect = rememberVpnPermissionRequest(onReady = onConnectClick)
+
     Box(modifier = modifier.fillMaxSize().padding(Dimens.ScreenPadding)) {
         AppTopBar(modifier = Modifier.align(Alignment.TopStart).padding(top = 24.dp))
 
@@ -37,7 +39,13 @@ fun HomeScreen(
 
             VpnConnectButton(
                 connectionState = state.connectionState,
-                onClick = onConnectClick,
+                onClick = {
+                    if (state.connectionState == ConnectionState.DISCONNECTED) {
+                        requestConnect()
+                    } else {
+                        onConnectClick()
+                    }
+                },
                 enabled = state.isAuthorized
             )
 

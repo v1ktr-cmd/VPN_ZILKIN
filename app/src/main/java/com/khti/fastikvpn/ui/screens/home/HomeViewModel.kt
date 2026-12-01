@@ -4,6 +4,7 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.khti.fastikvpn.core.model.ConnectionState
 import com.khti.fastikvpn.domain.repository.IpRepository
+import com.khti.fastikvpn.vpn.VpnController
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
@@ -17,26 +18,29 @@ import kotlin.random.Random
 
 @HiltViewModel
 class HomeViewModel @Inject constructor(
-    private val ipRepository: IpRepository
+    private val ipRepository: IpRepository,
+    private val vpnController: VpnController
 ) : ViewModel() {
 
     private val _uiState = MutableStateFlow(HomeUiState())
     val uiState: StateFlow<HomeUiState> = _uiState.asStateFlow()
 
-    // Чтобы старые задачи не мешали новым
     private var ipJob: Job? = null
     private var pingJob: Job? = null
 
     init {
         refreshIp()
+        viewModelScope.launch {
+            vpnController.state.collect { onVpnStateChanged(it) }
+        }
     }
 
     fun onConnectClick() {
         if (!_uiState.value.isAuthorized) return
 
         when (_uiState.value.connectionState) {
-            ConnectionState.DISCONNECTED -> connect()
-            ConnectionState.CONNECTED -> disconnect()
+            ConnectionState.DISCONNECTED -> vpnController.connect()
+            ConnectionState.CONNECTED -> vpnController.disconnect()
             ConnectionState.CONNECTING -> Unit
         }
     }
@@ -52,27 +56,22 @@ class HomeViewModel @Inject constructor(
         }
     }
 
-    private fun connect() {
-        _uiState.update { it.copy(connectionState = ConnectionState.CONNECTING) }
+    private fun onVpnStateChanged(newState: ConnectionState) {
+        val oldState = _uiState.value.connectionState
+        _uiState.update { it.copy(connectionState = newState) }
 
-        viewModelScope.launch {
-            delay(CONNECT_DELAY_MS)
-            _uiState.update { it.copy(connectionState = ConnectionState.CONNECTED) }
-            refreshIp()
-            measurePing()
-        }
-    }
+        when {
+            newState == ConnectionState.CONNECTED && oldState != ConnectionState.CONNECTED -> {
+                refreshIp()
+                measurePing()
+            }
 
-    private fun disconnect() {
-        pingJob?.cancel()
-        _uiState.update {
-            it.copy(
-                connectionState = ConnectionState.DISCONNECTED,
-                pingMs = null,
-                isPingLoading = false
-            )
+            newState == ConnectionState.DISCONNECTED && oldState != ConnectionState.DISCONNECTED -> {
+                pingJob?.cancel()
+                _uiState.update { it.copy(pingMs = null, isPingLoading = false) }
+                refreshIp()
+            }
         }
-        refreshIp()
     }
 
     private fun refreshIp() {
@@ -85,7 +84,7 @@ class HomeViewModel @Inject constructor(
         }
     }
 
-    // Пинг пока просто случайный
+    // Пинг пока случайный
     private fun measurePing() {
         pingJob?.cancel()
         _uiState.update { it.copy(isPingLoading = true) }
@@ -98,7 +97,6 @@ class HomeViewModel @Inject constructor(
     }
 
     private companion object {
-        const val CONNECT_DELAY_MS = 2_000L
         const val PING_MIN_MS = 30
         const val PING_MAX_MS = 150
         const val PING_MIN_DELAY_MS = 400L
