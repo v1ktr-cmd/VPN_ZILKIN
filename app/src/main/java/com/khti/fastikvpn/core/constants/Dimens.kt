@@ -48,4 +48,7 @@ object Dimens {
     val IpPingGap = SpacingS
     val PingBadgeWidth = BottomBarWidth - IpPingGap - IpCardWidth
     val ActionIconSize = 20.dp
+
+    // Статус и статистика
+    val StatusDetailsHeight = 72.dp
 }

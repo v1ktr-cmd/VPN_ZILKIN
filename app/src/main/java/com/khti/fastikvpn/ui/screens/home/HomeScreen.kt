@@ -15,6 +15,7 @@ import com.khti.fastikvpn.core.model.ConnectionState
 import com.khti.fastikvpn.ui.mainscreen.components.AppTopBar
 import com.khti.fastikvpn.ui.screens.home.components.ConnectionStatusText
 import com.khti.fastikvpn.ui.screens.home.components.IpInfoRow
+import com.khti.fastikvpn.ui.screens.home.components.StatusDetails
 import com.khti.fastikvpn.ui.screens.home.components.VpnConnectButton
 
 @Composable
@@ -52,6 +53,12 @@ fun HomeScreen(
             ConnectionStatusText(
                 connectionState = state.connectionState,
                 modifier = Modifier.padding(top = 24.dp)
+            )
+
+            StatusDetails(
+                error = state.error,
+                session = state.session,
+                isConnected = state.connectionState == ConnectionState.CONNECTED
             )
         }
 

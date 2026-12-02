@@ -7,8 +7,10 @@ import libv2ray.CoreCallbackHandler
 import libv2ray.CoreController
 import libv2ray.Libv2ray
 import javax.inject.Inject
+import javax.inject.Singleton
 
 // Обёртка над ядром Xray
+@Singleton
 class XrayCore @Inject constructor(
     @ApplicationContext private val context: Context
 ) {
@@ -52,6 +54,19 @@ class XrayCore @Inject constructor(
         } catch (e: Exception) {
             Log.w(TAG, "Ошибка остановки ядра: ${e.javaClass.simpleName}")
         }
+    }
+
+    // Замер задержки
+    fun measureDelay(url: String): Long {
+        val current = synchronized(this) { controller }
+            ?: throw IllegalStateException("Ядро не запущено")
+        return current.measureDelay(url)
+    }
+
+    // Счётчики трафика
+    fun queryTraffic(): String {
+        val current = synchronized(this) { controller } ?: return ""
+        return current.queryAllOutboundTrafficStats()
     }
 
     private companion object {
